@@ -7,6 +7,8 @@ import { Card } from "../components/ui/Card";
 import { Badge } from "../components/ui/Badge";
 import { ProgressBar } from "../components/ui/ProgressBar";
 import { PreviewBanner } from "../components/ui/PreviewBanner";
+import { ExamTermToggle } from "../components/ui/ExamTermToggle";
+import { getExamTermLabel } from "../data/mockWorkspace";
 
 export function SubjectsPage() {
   const { subjects, materials, profile, getSubjectProgress } = useWorkspace();
@@ -28,11 +30,12 @@ export function SubjectsPage() {
             Subjects
           </h1>
           <p className="mt-1 text-[13.5px] text-[#525866] dark:text-[#98a0ae] tabular-nums">
-            IIUC · {profile.semester}{batch ? ` (${batch})` : ""} · {subjects.length} courses · {totalCredits} CRH
+            IIUC · {profile.semester}{batch ? ` (${batch})` : ""} · {getExamTermLabel(profile.examTerm)} · {subjects.length} courses · {totalCredits} CRH
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <ExamTermToggle size="sm" />
           <div className="inline-flex w-fit items-center rounded-lg border bg-white p-0.5 dark:bg-[#121418]">
             {(["All", "Theory", "Lab", "Project"] as const).map((type) => (
               <button

@@ -6,6 +6,7 @@ import {
   SEMESTERS,
   SEMESTER_BATCH_MAP,
   semesterToAcademicYear,
+  type ExamTerm,
 } from "../data/mockWorkspace";
 import { Card } from "../components/ui/Card";
 import { Input } from "../components/ui/Input";
@@ -16,7 +17,7 @@ export function ProfileSetupPage() {
   const { profile, updateProfile, getSubjectsForSemester } = useWorkspace();
   const navigate = useNavigate();
   const [form, setForm] = useState(profile);
-  const previewSubjects = getSubjectsForSemester(form.semester);
+  const previewSubjects = getSubjectsForSemester(form.semester, form.examTerm);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -105,25 +106,65 @@ export function ProfileSetupPage() {
               </div>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="space-y-1.5">
+                <label className="block text-[13px] font-medium text-[#2b2f3a] dark:text-[#d0d5dd]">
+                  Target exam
+                </label>
+                <select
+                  value={form.examTerm}
+                  onChange={(e) => {
+                    const term = e.target.value as ExamTerm;
+                    setForm({
+                      ...form,
+                      examTerm: term,
+                      examDate: term === "MID" ? form.midExamDate : form.finalExamDate,
+                    });
+                  }}
+                  className="h-9.5 w-full rounded-lg border bg-white px-3 text-[13.5px] text-[#111318] focus:border-[#2f54eb] focus:outline-none dark:bg-[#0f1115] dark:text-[#eceef2]"
+                >
+                  <option value="MID">Mid Exam</option>
+                  <option value="FINAL">Final Exam</option>
+                </select>
+              </div>
               <Input
-                label="Semester exam date"
+                label="Mid exam date"
                 type="date"
-                value={form.examDate}
-                onChange={(e) => setForm({ ...form, examDate: e.target.value })}
+                value={form.midExamDate}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    midExamDate: e.target.value,
+                    examDate: form.examTerm === "MID" ? e.target.value : form.examDate,
+                  })
+                }
                 required
               />
               <Input
-                label="Daily study hours"
-                type="number"
-                min={1}
-                max={12}
-                value={form.dailyHours}
+                label="Final exam date"
+                type="date"
+                value={form.finalExamDate}
                 onChange={(e) =>
-                  setForm({ ...form, dailyHours: Number(e.target.value) || 4 })
+                  setForm({
+                    ...form,
+                    finalExamDate: e.target.value,
+                    examDate: form.examTerm === "FINAL" ? e.target.value : form.examDate,
+                  })
                 }
+                required
               />
             </div>
+
+            <Input
+              label="Daily study hours"
+              type="number"
+              min={1}
+              max={12}
+              value={form.dailyHours}
+              onChange={(e) =>
+                setForm({ ...form, dailyHours: Number(e.target.value) || 4 })
+              }
+            />
 
             <div className="flex items-center justify-end gap-2.5 border-t pt-5">
               <Button type="button" variant="secondary" onClick={() => navigate("/dashboard")}>
@@ -139,7 +180,7 @@ export function ProfileSetupPage() {
             Loaded syllabus preview
           </p>
           <h2 className="mt-2 text-[16px] font-semibold text-[#111318] dark:text-white">
-            {form.semester} · {SEMESTER_BATCH_MAP[form.semester]}
+            {form.semester} · {SEMESTER_BATCH_MAP[form.semester]} ({form.examTerm === "MID" ? "Mid" : "Final"})
           </h2>
           <p className="text-[13px] text-[#525866] dark:text-[#98a0ae]">
             {form.department}

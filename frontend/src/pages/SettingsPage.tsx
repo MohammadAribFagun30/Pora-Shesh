@@ -6,10 +6,12 @@ import {
   SEMESTERS,
   SEMESTER_BATCH_MAP,
   semesterToAcademicYear,
+  type ExamTerm,
 } from "../data/mockWorkspace";
 import { Card } from "../components/ui/Card";
 import { Input } from "../components/ui/Input";
 import { Button } from "../components/ui/Button";
+import { ExamTermToggle } from "../components/ui/ExamTermToggle";
 
 export function SettingsPage() {
   const { profile, updateProfile, getSubjectsForSemester } = useWorkspace();
@@ -21,13 +23,21 @@ export function SettingsPage() {
     setForm(profile);
   }, [profile]);
 
-  const previewSubjects = getSubjectsForSemester(form.semester);
+  const previewSubjects = getSubjectsForSemester(form.semester, profile.examTerm);
   const previewTopicsCount = previewSubjects.reduce(
     (sum, s) => sum + s.chapters.reduce((cSum, ch) => cSum + ch.topics.length, 0),
     0
   );
   const previewCredits = previewSubjects.reduce((sum, s) => sum + s.credits, 0);
   const semesterChanged = form.semester !== profile.semester;
+
+  const handleExamTermChange = (term: ExamTerm) => {
+    const activeDate = term === "MID" ? form.midExamDate : form.finalExamDate;
+    setForm((prev) => ({ ...prev, examTerm: term, examDate: activeDate }));
+    updateProfile({ examTerm: term });
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2000);
+  };
 
   const handleSemesterChange = (nextSemester: string) => {
     setForm((prev) => ({
@@ -125,11 +135,56 @@ export function SettingsPage() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label className="block text-[13px] font-medium text-[#2b2f3a] dark:text-[#d0d5dd]">
+                  Active exam term
+                </label>
+                <div className="flex items-center gap-3">
+                  <ExamTermToggle size="md" />
+                  <span className="text-[12px] text-[#636b78] dark:text-[#8a92a0]">
+                    Switches syllabus &amp; planner immediately
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <label className="block text-[13px] font-medium text-[#2b2f3a] dark:text-[#d0d5dd]">
+                  Quick switch
+                </label>
+                <select
+                  value={form.examTerm}
+                  onChange={(e) => handleExamTermChange(e.target.value as ExamTerm)}
+                  className="h-9.5 w-full rounded-lg border bg-white px-3 text-[13.5px] text-[#111318] focus:border-[#2f54eb] focus:outline-none dark:bg-[#0f1115] dark:text-[#eceef2]"
+                >
+                  <option value="MID">Mid Exam syllabus</option>
+                  <option value="FINAL">Final Exam syllabus</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-3">
               <Input
-                label="Exam date"
+                label="Mid exam date"
                 type="date"
-                value={form.examDate}
-                onChange={(e) => setForm({ ...form, examDate: e.target.value })}
+                value={form.midExamDate}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    midExamDate: e.target.value,
+                    examDate: form.examTerm === "MID" ? e.target.value : form.examDate,
+                  })
+                }
+              />
+              <Input
+                label="Final exam date"
+                type="date"
+                value={form.finalExamDate}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    finalExamDate: e.target.value,
+                    examDate: form.examTerm === "FINAL" ? e.target.value : form.examDate,
+                  })
+                }
               />
               <Input
                 label="Daily study hours"
@@ -145,7 +200,7 @@ export function SettingsPage() {
 
             <div className="rounded-lg border bg-[#fafafa] p-3.5 dark:bg-[#0f1115]">
               <p className="text-[11.5px] font-medium text-[#636b78] dark:text-[#8a92a0]">
-                Loaded courses for {form.semester}
+                Loaded {profile.examTerm === "MID" ? "Mid Exam" : "Final Exam"} courses for {form.semester}
               </p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {previewSubjects.map((s) => (

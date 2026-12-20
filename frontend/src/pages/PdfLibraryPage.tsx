@@ -14,6 +14,8 @@ import { Button } from "../components/ui/Button";
 import { Badge } from "../components/ui/Badge";
 import { Input } from "../components/ui/Input";
 import { PreviewBanner } from "../components/ui/PreviewBanner";
+import { ExamTermToggle } from "../components/ui/ExamTermToggle";
+import { getExamTermLabel, type ExamTerm } from "../data/mockWorkspace";
 
 export function PdfLibraryPage() {
   const { profile, subjects, materials, addMaterial, deleteMaterial } = useWorkspace();
@@ -24,6 +26,7 @@ export function PdfLibraryPage() {
   // Upload form state
   const [title, setTitle] = useState("");
   const [subjectId, setSubjectId] = useState(subjects[0]?.id || "");
+  const [docExamTerm, setDocExamTerm] = useState<ExamTerm | "BOTH">(profile.examTerm);
   const [description, setDescription] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [formError, setFormError] = useState("");
@@ -60,6 +63,7 @@ export function PdfLibraryPage() {
     }
     addMaterial({
       subjectId,
+      examTerm: docExamTerm,
       title: title.trim(),
       fileName: selectedFile ? selectedFile.name : `${title.trim().replace(/\s+/g, "_")}.pdf`,
       description: description.trim() || "Uploaded study notes.",
@@ -83,13 +87,21 @@ export function PdfLibraryPage() {
             PDF library
           </h1>
           <p className="mt-1 text-[13.5px] text-[#525866] dark:text-[#98a0ae] tabular-nums">
-            {profile.semester} · {materials.length} study document{materials.length === 1 ? "" : "s"} organized across {subjects.length} subjects
+            {profile.semester} · {getExamTermLabel(profile.examTerm)} · {materials.length} document{materials.length === 1 ? "" : "s"}
           </p>
         </div>
-        <Button onClick={() => setUploadOpen(true)}>
-          <Upload className="h-4 w-4" />
-          Upload PDF
-        </Button>
+        <div className="flex items-center gap-2">
+          <ExamTermToggle size="sm" />
+          <Button
+            onClick={() => {
+              setDocExamTerm(profile.examTerm);
+              setUploadOpen(true);
+            }}
+          >
+            <Upload className="h-4 w-4" />
+            Upload PDF
+          </Button>
+        </div>
       </div>
 
       <PreviewBanner note="Uploaded documents appear in this browser session and become selectable inside the Study Assistant." />
@@ -157,6 +169,11 @@ export function PdfLibraryPage() {
                           {doc.title}
                         </p>
                         <Badge variant="neutral">{subj?.shortName}</Badge>
+                        {doc.examTerm && (
+                          <Badge variant={doc.examTerm === "MID" ? "accent" : doc.examTerm === "FINAL" ? "warning" : "neutral"}>
+                            {doc.examTerm === "MID" ? "Mid" : doc.examTerm === "FINAL" ? "Final" : "Mid & Final"}
+                          </Badge>
+                        )}
                         {doc.indexedForRag && (
                           <Badge variant="success">Searchable by AI</Badge>
                         )}
@@ -236,6 +253,21 @@ export function PdfLibraryPage() {
                       {s.code} · {s.name}
                     </option>
                   ))}
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-[13px] font-medium text-[#2b2f3a] dark:text-[#d0d5dd]">
+                  Exam syllabus
+                </label>
+                <select
+                  value={docExamTerm}
+                  onChange={(e) => setDocExamTerm(e.target.value as ExamTerm | "BOTH")}
+                  className="h-9.5 w-full rounded-lg border bg-white px-3 text-[13.5px] text-[#111318] focus:border-[#2f54eb] focus:outline-none dark:bg-[#0f1115] dark:text-[#eceef2]"
+                >
+                  <option value="MID">Mid Exam</option>
+                  <option value="FINAL">Final Exam</option>
+                  <option value="BOTH">Both (Mid &amp; Final)</option>
                 </select>
               </div>
 

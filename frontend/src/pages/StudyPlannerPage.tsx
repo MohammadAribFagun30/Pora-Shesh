@@ -5,6 +5,8 @@ import { Card } from "../components/ui/Card";
 import { Button } from "../components/ui/Button";
 import { Badge } from "../components/ui/Badge";
 import { PreviewBanner } from "../components/ui/PreviewBanner";
+import { ExamTermToggle } from "../components/ui/ExamTermToggle";
+import { getExamTermLabel } from "../data/mockWorkspace";
 
 export function StudyPlannerPage() {
   const { profile, subjects, tasks, stats, toggleTask, regeneratePlan } =
@@ -44,11 +46,12 @@ export function StudyPlannerPage() {
             Daily study planner
           </h1>
           <p className="mt-1 text-[13.5px] text-[#525866] dark:text-[#98a0ae] tabular-nums">
-            {profile.semester} · {stats.remainingTopics} remaining topics · {stats.daysUntilExam} days until semester exam
+            {profile.semester} · {getExamTermLabel(profile.examTerm)} · {stats.remainingTopics} remaining topics · {stats.daysUntilExam} days left
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <ExamTermToggle size="sm" />
           <label className="flex items-center gap-2 rounded-lg border bg-white px-2.5 h-9 text-[12.5px] text-[#525866] dark:bg-[#121418] dark:text-[#98a0ae]">
             <span>Daily pace</span>
             <select

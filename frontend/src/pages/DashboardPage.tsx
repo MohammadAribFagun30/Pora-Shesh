@@ -5,6 +5,8 @@ import { Card } from "../components/ui/Card";
 import { ProgressBar } from "../components/ui/ProgressBar";
 import { Badge } from "../components/ui/Badge";
 import { PreviewBanner } from "../components/ui/PreviewBanner";
+import { ExamTermToggle } from "../components/ui/ExamTermToggle";
+import { getExamTermLabel } from "../data/mockWorkspace";
 
 export function DashboardPage() {
   const { profile, subjects, tasks, stats, toggleTask, getSubjectProgress } =
@@ -14,11 +16,14 @@ export function DashboardPage() {
   const upcomingTasks = tasks.filter((t) => t.dayOffset > 0 && !t.completed).slice(0, 4);
   const todayDone = todayTasks.filter((t) => t.completed).length;
 
-  const formattedExamDate = new Date(profile.examDate).toLocaleDateString("en-US", {
+  const activeExamDate =
+    profile.examTerm === "MID" ? profile.midExamDate : profile.finalExamDate;
+  const formattedExamDate = new Date(activeExamDate).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
   });
+  const termLabel = getExamTermLabel(profile.examTerm);
 
   const firstName = profile.fullName.split(" ")[0];
 
@@ -31,13 +36,14 @@ export function DashboardPage() {
             Good afternoon, {firstName}
           </h1>
           <p className="mt-1 text-[13.5px] text-[#525866] dark:text-[#98a0ae]">
-            {profile.department} · {profile.academicYear}, {profile.semester} · Exam on{" "}
+            {profile.department} · {profile.semester} · {termLabel} on{" "}
             <span className="font-medium text-[#111318] dark:text-[#e4e7ec]">
               {formattedExamDate}
             </span>
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <ExamTermToggle size="sm" />
           <Link
             to="/planner"
             className="inline-flex h-8.5 items-center gap-1.5 rounded-lg border bg-white px-3 text-[13px] font-medium text-[#111318] transition-colors hover:bg-[#f6f7f9] dark:bg-[#14161b] dark:text-[#eceef2] dark:hover:bg-[#1b1e25]"
@@ -60,12 +66,12 @@ export function DashboardPage() {
       <div className="grid grid-cols-2 overflow-hidden rounded-xl border bg-white dark:bg-[#121418] lg:grid-cols-4">
         {[
           {
-            label: "Days until exam",
+            label: `Days to ${termLabel}`,
             value: stats.daysUntilExam,
             meta: formattedExamDate,
           },
           {
-            label: "Overall syllabus",
+            label: `${termLabel} syllabus`,
             value: `${stats.overallProgress}%`,
             meta: `${stats.completedTopics} of ${stats.totalTopics} topics`,
           },

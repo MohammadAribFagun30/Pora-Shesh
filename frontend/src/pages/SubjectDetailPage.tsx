@@ -13,10 +13,12 @@ import { Card } from "../components/ui/Card";
 import { ProgressBar } from "../components/ui/ProgressBar";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
+import { ExamTermToggle } from "../components/ui/ExamTermToggle";
+import { getExamTermLabel } from "../data/mockWorkspace";
 
 export function SubjectDetailPage() {
   const { subjectId } = useParams();
-  const { subjects, materials, toggleTopic, getSubjectProgress } = useWorkspace();
+  const { profile, subjects, materials, toggleTopic, getSubjectProgress } = useWorkspace();
   const [tab, setTab] = useState<"syllabus" | "materials" | "assistant">("syllabus");
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
@@ -50,6 +52,7 @@ export function SubjectDetailPage() {
               <Badge variant={subject.courseType === "Lab" ? "accent" : subject.courseType === "Project" ? "warning" : "neutral"}>
                 {subject.courseType}
               </Badge>
+              <Badge variant="accent">{getExamTermLabel(profile.examTerm)}</Badge>
             </div>
             <h1 className="mt-1.5 text-[26px] font-semibold tracking-[-0.025em] text-[#111318] dark:text-white">
               {subject.name}
@@ -59,7 +62,9 @@ export function SubjectDetailPage() {
             </p>
           </div>
 
-          <div className="w-full sm:w-56">
+          <div className="flex flex-col items-start gap-3 sm:items-end">
+            <ExamTermToggle size="sm" />
+            <div className="w-full sm:w-56">
             <div className="flex items-baseline justify-between text-[12.5px]">
               <span className="text-[#636b78] dark:text-[#8a92a0] tabular-nums">
                 {progress.completed}/{progress.total} completed
@@ -73,6 +78,7 @@ export function SubjectDetailPage() {
               tone={progress.percent === 100 ? "success" : "accent"}
               className="mt-2"
             />
+          </div>
           </div>
         </div>
       </div>

@@ -2,11 +2,14 @@ import { IIUC_CSE_SUBJECTS, SEMESTER_BATCH_MAP } from "./iiucCseCatalog";
 
 export { SEMESTER_BATCH_MAP };
 
+export type ExamTerm = "MID" | "FINAL";
+
 export interface TopicItem {
   id: string;
   title: string;
   completed: boolean;
   estimatedMinutes: number;
+  examTerm?: ExamTerm;
 }
 
 export interface ChapterItem {
@@ -35,6 +38,7 @@ export interface StudyMaterialItem {
   id: string;
   subjectId: string;
   semester: string;
+  examTerm?: ExamTerm | "BOTH";
   title: string;
   fileName: string;
   description: string;
@@ -61,7 +65,10 @@ export interface StudentProfile {
   department: string;
   academicYear: string;
   semester: string;
-  examDate: string; // YYYY-MM-DD
+  examTerm: ExamTerm;
+  midExamDate: string; // YYYY-MM-DD
+  finalExamDate: string; // YYYY-MM-DD
+  examDate: string; // Active exam date (mirrors mid/final)
   dailyHours: number;
 }
 
@@ -98,6 +105,9 @@ export const INITIAL_PROFILE: StudentProfile = {
   department: "Computer Science and Engineering",
   academicYear: "2nd Year",
   semester: "4th Semester",
+  examTerm: "MID",
+  midExamDate: "2027-01-18",
+  finalExamDate: "2027-03-22",
   examDate: "2027-01-18",
   dailyHours: 4,
 };
@@ -110,13 +120,58 @@ export const DEPARTMENTS = [
   "Civil Engineering",
 ];
 
-export const INITIAL_SUBJECTS: SubjectItem[] = IIUC_CSE_SUBJECTS;
+/**
+ * Automatically ensures every topic across all courses is cleanly tagged as MID or FINAL.
+ * First half of each course's topics => MID syllabus, second half => FINAL syllabus.
+ */
+function assignMidFinalTerms(subjects: SubjectItem[]): SubjectItem[] {
+  return subjects.map((subject) => {
+    const totalTopics = subject.chapters.reduce((sum, ch) => sum + ch.topics.length, 0);
+    const midCount = Math.max(1, Math.ceil(totalTopics / 2));
+    let runningIndex = 0;
+
+    return {
+      ...subject,
+      chapters: subject.chapters.map((chapter) => ({
+        ...chapter,
+        topics: chapter.topics.map((topic) => {
+          const term: ExamTerm =
+            topic.examTerm ?? (runningIndex < midCount ? "MID" : "FINAL");
+          runningIndex += 1;
+          return { ...topic, examTerm: term };
+        }),
+      })),
+    };
+  });
+}
+
+export const INITIAL_SUBJECTS: SubjectItem[] = assignMidFinalTerms(IIUC_CSE_SUBJECTS);
+
+export function filterSubjectsByExamTerm(
+  subjects: SubjectItem[],
+  examTerm: ExamTerm
+): SubjectItem[] {
+  return subjects.map((subject) => ({
+    ...subject,
+    chapters: subject.chapters
+      .map((chapter) => ({
+        ...chapter,
+        topics: chapter.topics.filter((t) => (t.examTerm ?? "MID") === examTerm),
+      }))
+      .filter((chapter) => chapter.topics.length > 0),
+  }));
+}
+
+export function getExamTermLabel(term: ExamTerm): string {
+  return term === "MID" ? "Mid Exam" : "Final Exam";
+}
 
 export const INITIAL_MATERIALS: StudyMaterialItem[] = [
   {
     id: "mat-1",
     subjectId: "s4-cse-2423",
     semester: "4th Semester",
+    examTerm: "MID",
     title: "Normalization & Functional Dependency Notes",
     fileName: "CSE2423_Normalization_Notes.pdf",
     description: "Lecture slides covering Armstrong axioms, closure computation, 3NF, and BCNF worked examples.",
@@ -129,6 +184,7 @@ export const INITIAL_MATERIALS: StudyMaterialItem[] = [
     id: "mat-2",
     subjectId: "s4-cse-2423",
     semester: "4th Semester",
+    examTerm: "BOTH",
     title: "DBMS Previous Year Questions",
     fileName: "CSE2423_PYQ.pdf",
     description: "Compiled IIUC semester final questions with marking distribution.",
@@ -141,6 +197,7 @@ export const INITIAL_MATERIALS: StudyMaterialItem[] = [
     id: "mat-3",
     subjectId: "s4-cse-2427",
     semester: "4th Semester",
+    examTerm: "FINAL",
     title: "CFG & Pushdown Automata Handbook",
     fileName: "CSE2427_CFG_PDA.pdf",
     description: "Step-by-step grammar conversion examples and PDA state transition diagrams.",
@@ -153,6 +210,7 @@ export const INITIAL_MATERIALS: StudyMaterialItem[] = [
     id: "mat-4",
     subjectId: "s4-cse-2421",
     semester: "4th Semester",
+    examTerm: "FINAL",
     title: "Dynamic Programming & Graph Algorithms",
     fileName: "CSE2421_DP_Graphs.pdf",
     description: "Worked LCS, 0/1 Knapsack, Dijkstra, and MST lecture handouts.",
@@ -165,6 +223,7 @@ export const INITIAL_MATERIALS: StudyMaterialItem[] = [
     id: "mat-5",
     subjectId: "s6-cse-3635",
     semester: "6th Semester",
+    examTerm: "MID",
     title: "A* Search & Adversarial Pruning Slides",
     fileName: "CSE3635_Heuristic_Search.pdf",
     description: "Worked search trees for BFS, A*, Minimax, and Alpha-Beta pruning.",
@@ -177,6 +236,7 @@ export const INITIAL_MATERIALS: StudyMaterialItem[] = [
     id: "mat-6",
     subjectId: "s6-cse-3631",
     semester: "6th Semester",
+    examTerm: "FINAL",
     title: "CPU Scheduling & Banker's Algorithm Guide",
     fileName: "CSE3631_OS_Scheduling.pdf",
     description: "Gantt chart problem sets and semaphore synchronization patterns.",

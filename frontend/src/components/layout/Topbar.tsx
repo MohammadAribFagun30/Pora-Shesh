@@ -2,6 +2,8 @@ import { Link, useLocation } from "react-router-dom";
 import { Menu, Moon, Sun, Calendar } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 import { useWorkspace } from "../../context/WorkspaceContext";
+import { ExamTermToggle } from "../ui/ExamTermToggle";
+import { getExamTermLabel } from "../../data/mockWorkspace";
 
 const routeTitles: Record<string, string> = {
   "/dashboard": "Dashboard",
@@ -51,12 +53,16 @@ export function Topbar({ onMenuClick }: TopbarProps) {
       </div>
 
       <div className="flex items-center gap-2">
+        <ExamTermToggle size="sm" />
+
         <Link
           to="/planner"
-          className="hidden items-center gap-1.5 rounded-md border bg-[#fafafa] px-2.5 py-1 text-[12px] font-medium text-[#434956] transition-colors hover:bg-[#f1f3f6] dark:bg-[#121418] dark:text-[#aeb5c2] dark:hover:bg-[#191c22] sm:inline-flex tabular-nums"
+          className="hidden items-center gap-1.5 rounded-md border bg-[#fafafa] px-2.5 py-1 text-[12px] font-medium text-[#434956] transition-colors hover:bg-[#f1f3f6] dark:bg-[#121418] dark:text-[#aeb5c2] dark:hover:bg-[#191c22] md:inline-flex tabular-nums"
         >
           <Calendar className="h-3.5 w-3.5 text-[#636b78]" />
-          <span>{stats.daysUntilExam} days to exam</span>
+          <span>
+            {stats.daysUntilExam}d to {getExamTermLabel(profile.examTerm).split(" ")[0]}
+          </span>
         </Link>
 
         <button

@@ -4,6 +4,8 @@ import { useWorkspace } from "../context/WorkspaceContext";
 import { Card } from "../components/ui/Card";
 import { ProgressBar } from "../components/ui/ProgressBar";
 import { PreviewBanner } from "../components/ui/PreviewBanner";
+import { ExamTermToggle } from "../components/ui/ExamTermToggle";
+import { getExamTermLabel } from "../data/mockWorkspace";
 
 export function SyllabusPage() {
   const { profile, subjects, stats, toggleTopic } = useWorkspace();
@@ -64,14 +66,17 @@ export function SyllabusPage() {
             Syllabus tracker
           </h1>
           <p className="mt-1 text-[13.5px] text-[#525866] dark:text-[#98a0ae] tabular-nums">
-            {profile.semester} · {stats.completedTopics} completed · {stats.remainingTopics} remaining · {stats.overallProgress}% overall
+            {profile.semester} · {getExamTermLabel(profile.examTerm)} · {stats.completedTopics} completed · {stats.remainingTopics} remaining · {stats.overallProgress}%
           </p>
         </div>
-        <div className="w-full sm:w-52">
-          <ProgressBar
-            value={stats.overallProgress}
-            tone={stats.overallProgress === 100 ? "success" : "accent"}
-          />
+        <div className="flex items-center gap-3">
+          <ExamTermToggle size="sm" />
+          <div className="w-36 sm:w-44">
+            <ProgressBar
+              value={stats.overallProgress}
+              tone={stats.overallProgress === 100 ? "success" : "accent"}
+            />
+          </div>
         </div>
       </div>
 

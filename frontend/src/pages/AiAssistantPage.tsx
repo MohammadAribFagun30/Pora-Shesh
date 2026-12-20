@@ -2,6 +2,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ArrowUp, FileText, Plus } from "lucide-react";
 import { useWorkspace } from "../context/WorkspaceContext";
+import { ExamTermToggle } from "../components/ui/ExamTermToggle";
+import { getExamTermLabel } from "../data/mockWorkspace";
 import { cn } from "../lib/utils";
 
 interface ChatMessage {
@@ -91,16 +93,19 @@ export function AiAssistantPage() {
             Study assistant
           </h1>
           <p className="mt-1 text-[13.5px] text-[#525866] dark:text-[#98a0ae]">
-            {profile.semester} · Ask questions grounded in your subject syllabus and uploaded lecture PDFs.
+            {profile.semester} · {getExamTermLabel(profile.examTerm)} · Ask questions grounded in your syllabus and uploaded PDFs.
           </p>
         </div>
-        <button
-          onClick={resetChat}
-          className="inline-flex h-8 w-fit items-center gap-1.5 rounded-lg border bg-white px-3 text-[12.5px] font-medium text-[#111318] hover:bg-[#f6f7f9] dark:bg-[#121418] dark:text-[#eceef2] cursor-pointer"
-        >
-          <Plus className="h-3.5 w-3.5" />
-          New session
-        </button>
+        <div className="flex items-center gap-2">
+          <ExamTermToggle size="sm" />
+          <button
+            onClick={resetChat}
+            className="inline-flex h-8 w-fit items-center gap-1.5 rounded-lg border bg-white px-3 text-[12.5px] font-medium text-[#111318] hover:bg-[#f6f7f9] dark:bg-[#121418] dark:text-[#eceef2] cursor-pointer"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            New session
+          </button>
+        </div>
       </div>
 
       <div className="grid min-h-[580px] overflow-hidden rounded-xl border bg-white dark:bg-[#121418] lg:grid-cols-12">

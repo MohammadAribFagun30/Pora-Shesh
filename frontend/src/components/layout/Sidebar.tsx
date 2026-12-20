@@ -12,6 +12,7 @@ import {
 import { Logo } from "../ui/Logo";
 import { cn } from "../../lib/utils";
 import { useWorkspace } from "../../context/WorkspaceContext";
+import { getExamTermLabel } from "../../data/mockWorkspace";
 
 const navGroups = [
   {
@@ -113,7 +114,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
           <div className="rounded-lg border bg-white px-3 py-2.5 dark:bg-[#13161b]">
             <div className="flex items-center justify-between text-[11.5px]">
               <span className="font-medium text-[#434956] dark:text-[#aeb5c2]">
-                Semester progress
+                {getExamTermLabel(profile.examTerm)} progress
               </span>
               <span className="tabular-nums font-semibold text-[#111318] dark:text-white">
                 {stats.overallProgress}%
@@ -146,7 +147,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                 {profile.fullName}
               </p>
               <p className="truncate text-[11px] text-[#636b78] dark:text-[#8a92a0]">
-                {profile.semester}
+                {profile.semester} · {profile.examTerm === "MID" ? "Mid" : "Final"}
               </p>
             </div>
           </Link>
